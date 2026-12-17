@@ -1,0 +1,617 @@
+const Ingredient = require('../models/Ingredient');
+const Product = require('../models/Product');
+const InventoryTransaction = require('../models/InventoryTransaction');
+
+const SEED_INGREDIENTS = [
+  // 5 Pizza Bases
+  {
+    name: 'Classic Hand-Tossed Sourdough',
+    slug: 'base-classic-sourdough',
+    category: 'base',
+    description: '48-hour cold-fermented dough with an airy, blistered cornicione.',
+    price: 179,
+    stock: 120,
+    unit: 'dough balls',
+    lowStockThreshold: 20,
+    meta: { tag: 'Signature', crustColor: '#E5B278', rimColor: '#C98A4B' },
+  },
+  {
+    name: 'Thin & Crispy Roman Crust',
+    slug: 'base-thin-roman',
+    category: 'base',
+    description: 'Ultra-light, crisp stone-baked base crafted for bold toppings.',
+    price: 169,
+    stock: 100,
+    unit: 'dough balls',
+    lowStockThreshold: 20,
+    meta: { tag: 'Light & Crisp', crustColor: '#ECC188', rimColor: '#D19B59' },
+  },
+  {
+    name: 'Whole Wheat Multigrain',
+    slug: 'base-whole-wheat',
+    category: 'base',
+    description: 'Stone-milled whole grain flour toasted with flax & sesame.',
+    price: 199,
+    stock: 80,
+    unit: 'dough balls',
+    lowStockThreshold: 15,
+    meta: { tag: 'Wholesome', crustColor: '#C7925B', rimColor: '#9E6B3B' },
+  },
+  {
+    name: 'Gluten-Free Artisan Crust',
+    slug: 'base-gluten-free',
+    category: 'base',
+    description: 'Rice & chickpea flour blend baked to a golden crisp finish.',
+    price: 229,
+    stock: 60,
+    unit: 'dough balls',
+    lowStockThreshold: 15,
+    meta: { tag: 'Gluten-Free', crustColor: '#E8C58E', rimColor: '#C59A5B' },
+  },
+  {
+    name: 'Cheese-Burst Stuffed Crust',
+    slug: 'base-cheese-burst',
+    category: 'base',
+    description: 'Molten cheddar-mozzarella pocket sealed inside a thick golden rim.',
+    price: 259,
+    stock: 75,
+    unit: 'dough balls',
+    lowStockThreshold: 15,
+    meta: { tag: 'Indulgent', crustColor: '#E0A458', rimColor: '#BA782C' },
+  },
+
+  // 5 Sauces
+  {
+    name: 'San Marzano Marinara',
+    slug: 'sauce-marinara',
+    category: 'sauce',
+    description: 'Slow-crushed Italian plum tomatoes, sea salt, garlic, and sweet basil.',
+    price: 49,
+    stock: 150,
+    unit: 'ladles',
+    lowStockThreshold: 25,
+    meta: { spiceLevel: 'Mild', color: '#C83A2B' },
+  },
+  {
+    name: 'Spicy Arrabbiata Chili',
+    slug: 'sauce-arrabbiata',
+    category: 'sauce',
+    description: 'Calabrian red chili, roasted garlic, and tangy crushed tomato ragu.',
+    price: 59,
+    stock: 120,
+    unit: 'ladles',
+    lowStockThreshold: 25,
+    meta: { spiceLevel: 'Hot', color: '#A9241B' },
+  },
+  {
+    name: 'Creamy Garlic Alfredo',
+    slug: 'sauce-alfredo',
+    category: 'sauce',
+    description: 'Velvety roasted garlic cream infused with cracked black pepper & nutmeg.',
+    price: 69,
+    stock: 100,
+    unit: 'ladles',
+    lowStockThreshold: 20,
+    meta: { spiceLevel: 'Mild', color: '#F3E5C8' },
+  },
+  {
+    name: 'Basil Pine-Nut Pesto',
+    slug: 'sauce-pesto',
+    category: 'sauce',
+    description: 'Fresh Genovese basil blended with toasted pine nuts and extra-virgin olive oil.',
+    price: 79,
+    stock: 90,
+    unit: 'ladles',
+    lowStockThreshold: 20,
+    meta: { spiceLevel: 'Herbal', color: '#4F7E3A' },
+  },
+  {
+    name: 'Smoky Hickory BBQ',
+    slug: 'sauce-bbq',
+    category: 'sauce',
+    description: 'Rich molasses-tomato glaze slow-smoked with hickory and paprika.',
+    price: 65,
+    stock: 100,
+    unit: 'ladles',
+    lowStockThreshold: 20,
+    meta: { spiceLevel: 'Medium', color: '#7A2E1D' },
+  },
+
+  // 5 Cheeses
+  {
+    name: 'Fior di Latte Mozzarella',
+    slug: 'cheese-mozzarella',
+    category: 'cheese',
+    description: 'Fresh creamy pulled mozzarella with classic blistered melt.',
+    price: 79,
+    stock: 150,
+    unit: 'portions',
+    lowStockThreshold: 25,
+    meta: { color: '#FFF6DB' },
+  },
+  {
+    name: 'Aged Cheddar & Mozzarella',
+    slug: 'cheese-cheddar-blend',
+    category: 'cheese',
+    description: 'Sharp 12-month cheddar folded into stretchy mozzarella.',
+    price: 95,
+    stock: 110,
+    unit: 'portions',
+    lowStockThreshold: 20,
+    meta: { color: '#F9DB7A' },
+  },
+  {
+    name: 'Smoked Scamorza',
+    slug: 'cheese-scamorza',
+    category: 'cheese',
+    description: 'Oak-smoked Southern Italian stretched curd cheese.',
+    price: 115,
+    stock: 90,
+    unit: 'portions',
+    lowStockThreshold: 20,
+    meta: { color: '#F3D89A' },
+  },
+  {
+    name: 'Dairy-Free Vegan Mozzarella',
+    slug: 'cheese-vegan',
+    category: 'cheese',
+    description: 'Plant-based cashew & coconut mozzarella that melts smoothly.',
+    price: 119,
+    stock: 70,
+    unit: 'portions',
+    lowStockThreshold: 15,
+    meta: { color: '#FAF3DF' },
+  },
+  {
+    name: 'Double Buffalo Mozzarella',
+    slug: 'cheese-double-buffalo',
+    category: 'cheese',
+    description: 'Extra generous blanket of creamy artisanal buffalo mozzarella.',
+    price: 139,
+    stock: 85,
+    unit: 'portions',
+    lowStockThreshold: 20,
+    meta: { color: '#FFF9E8' },
+  },
+
+  // 10 Vegetables
+  {
+    name: 'Roasted Bell Peppers',
+    slug: 'veg-bell-peppers',
+    category: 'vegetable',
+    description: 'Charred red and yellow capsicum strips.',
+    price: 35,
+    stock: 140,
+    unit: 'portions',
+    lowStockThreshold: 25,
+    meta: { color: '#EF4444', shape: 'strip' },
+  },
+  {
+    name: 'Kalamata Olives',
+    slug: 'veg-olives',
+    category: 'vegetable',
+    description: 'Brined Greek Kalamata olive rings.',
+    price: 45,
+    stock: 120,
+    unit: 'portions',
+    lowStockThreshold: 25,
+    meta: { color: '#292524', shape: 'ring' },
+  },
+  {
+    name: 'Sweet Golden Corn',
+    slug: 'veg-sweet-corn',
+    category: 'vegetable',
+    description: 'Crisp fire-roasted golden corn kernels.',
+    price: 30,
+    stock: 150,
+    unit: 'portions',
+    lowStockThreshold: 25,
+    meta: { color: '#FACC15', shape: 'dot' },
+  },
+  {
+    name: 'Caramelized Red Onions',
+    slug: 'veg-red-onions',
+    category: 'vegetable',
+    description: 'Slow-caramelized sweet red onion rings.',
+    price: 30,
+    stock: 140,
+    unit: 'portions',
+    lowStockThreshold: 25,
+    meta: { color: '#9333EA', shape: 'ring' },
+  },
+  {
+    name: 'Sliced Cremini Mushrooms',
+    slug: 'veg-mushrooms',
+    category: 'vegetable',
+    description: 'Thyme-roasted cremini mushroom slices.',
+    price: 45,
+    stock: 110,
+    unit: 'portions',
+    lowStockThreshold: 20,
+    meta: { color: '#A8896C', shape: 'wedge' },
+  },
+  {
+    name: 'Baby Spinach Leaves',
+    slug: 'veg-spinach',
+    category: 'vegetable',
+    description: 'Tender organic baby spinach.',
+    price: 35,
+    stock: 110,
+    unit: 'portions',
+    lowStockThreshold: 20,
+    meta: { color: '#15803D', shape: 'leaf' },
+  },
+  {
+    name: 'Pickled Jalapeños',
+    slug: 'veg-jalapenos',
+    category: 'vegetable',
+    description: 'Tangy, fiery green jalapeño slices.',
+    price: 35,
+    stock: 130,
+    unit: 'portions',
+    lowStockThreshold: 25,
+    meta: { color: '#4D7C0F', shape: 'ring' },
+  },
+  {
+    name: 'Sun-Dried Tomatoes',
+    slug: 'veg-sun-dried',
+    category: 'vegetable',
+    description: 'Olive-oil marinated intense sun-dried tomatoes.',
+    price: 55,
+    stock: 95,
+    unit: 'portions',
+    lowStockThreshold: 20,
+    meta: { color: '#B91C1C', shape: 'wedge' },
+  },
+  {
+    name: 'Cherry Tomatoes',
+    slug: 'veg-cherry-tomatoes',
+    category: 'vegetable',
+    description: 'Sweet vine-ripened blistered cherry tomatoes.',
+    price: 40,
+    stock: 120,
+    unit: 'portions',
+    lowStockThreshold: 20,
+    meta: { color: '#DC2626', shape: 'dot' },
+  },
+  {
+    name: 'Charred Paneer Cubes',
+    slug: 'veg-paneer',
+    category: 'vegetable',
+    description: 'Herb-marinated tandoor-charred cottage cheese cubes.',
+    price: 65,
+    stock: 100,
+    unit: 'portions',
+    lowStockThreshold: 20,
+    meta: { color: '#FDE68A', shape: 'cube' },
+  },
+];
+
+const SEED_PRODUCTS = [
+  {
+    name: 'Margherita Classica',
+    slug: 'margherita-classica',
+    category: 'Classic Pizza',
+    description:
+      '48-hour fermented sourdough crust topped with crushed San Marzano tomatoes, fior di latte mozzarella, fresh sweet basil, and cold-pressed olive oil.',
+    price: 349,
+    rating: 4.9,
+    reviewCount: 214,
+    isVegetarian: true,
+    isBestSeller: true,
+    isPopular: true,
+    isAvailable: true,
+    prepTimeMins: 18,
+    calories: 720,
+    tags: ['Wood-Fired', 'San Marzano'],
+    image:
+      'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=900&q=80',
+    recipeSlugs: ['base-classic-sourdough', 'sauce-marinara', 'cheese-mozzarella'],
+  },
+  {
+    name: 'Smoked Pepperoni Heritage',
+    slug: 'smoked-pepperoni-heritage',
+    category: 'Classic Pizza',
+    description:
+      'Crisp cupped beef-free smoked chicken pepperoni, aged provolone, slow-simmered tomato ragu, and wild oregano over a blistered Neapolitan base.',
+    price: 459,
+    rating: 4.8,
+    reviewCount: 189,
+    isVegetarian: false,
+    isBestSeller: true,
+    isPopular: true,
+    isAvailable: true,
+    prepTimeMins: 20,
+    calories: 890,
+    tags: ['Crispy Cup', 'Oregano'],
+    image:
+      'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=900&q=80',
+    recipeSlugs: ['base-classic-sourdough', 'sauce-marinara', 'cheese-cheddar-blend'],
+  },
+  {
+    name: 'Quattro Formaggi Bianco',
+    slug: 'quattro-formaggi-bianco',
+    category: 'Cheese Pizza',
+    description:
+      'Velvety white garlic cream base layered with buffalo mozzarella, 24-month Parmigiano-Reggiano, creamy gorgonzola, and smoked scamorza.',
+    price: 479,
+    rating: 4.9,
+    reviewCount: 164,
+    isVegetarian: true,
+    isBestSeller: true,
+    isPopular: true,
+    isAvailable: true,
+    prepTimeMins: 18,
+    calories: 920,
+    tags: ['4 Cheeses', 'White Base'],
+    image:
+      'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=80',
+    recipeSlugs: ['base-classic-sourdough', 'sauce-alfredo', 'cheese-scamorza'],
+  },
+  {
+    name: 'Burrata & Roasted Garlic',
+    slug: 'burrata-roasted-garlic',
+    category: 'Cheese Pizza',
+    description:
+      'Hand-pulled creamy burrata crowned at oven exit over confit garlic puree, melted mozzarella, cracked black pepper, and basil oil.',
+    price: 529,
+    rating: 4.8,
+    reviewCount: 112,
+    isVegetarian: true,
+    isBestSeller: false,
+    isPopular: true,
+    isAvailable: true,
+    prepTimeMins: 20,
+    calories: 860,
+    tags: ['Fresh Burrata', 'Rich'],
+    image:
+      'https://images.unsplash.com/photo-1595854341625-f33ee10dbf94?auto=format&fit=crop&w=900&q=80',
+    recipeSlugs: ['base-thin-roman', 'sauce-alfredo', 'cheese-double-buffalo'],
+  },
+  {
+    name: 'Mediterranean Garden Harvest',
+    slug: 'mediterranean-garden-harvest',
+    category: 'Veggie Pizza',
+    description:
+      'Char-grilled bell peppers, Kalamata olives, marinated artichoke hearts, baby spinach, red onion petals, and herb-infused mozzarella.',
+    price: 419,
+    rating: 4.7,
+    reviewCount: 138,
+    isVegetarian: true,
+    isBestSeller: false,
+    isPopular: true,
+    isAvailable: true,
+    prepTimeMins: 19,
+    calories: 740,
+    tags: ['Garden Fresh', 'Kalamata'],
+    image:
+      'https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?auto=format&fit=crop&w=900&q=80',
+    recipeSlugs: [
+      'base-whole-wheat',
+      'sauce-marinara',
+      'cheese-mozzarella',
+      'veg-bell-peppers',
+      'veg-olives',
+      'veg-spinach',
+    ],
+  },
+  {
+    name: 'Pesto Zucchini & Sun-Dried Tomato',
+    slug: 'pesto-zucchini-sun-dried-tomato',
+    category: 'Veggie Pizza',
+    description:
+      'House-ground basil pine-nut pesto, ribboned zucchini, sweet sun-dried tomatoes, toasted walnuts, and fresh mozzarella.',
+    price: 439,
+    rating: 4.6,
+    reviewCount: 94,
+    isVegetarian: true,
+    isBestSeller: false,
+    isPopular: false,
+    isAvailable: true,
+    prepTimeMins: 18,
+    calories: 760,
+    tags: ['Basil Pesto', 'Artisan'],
+    image:
+      'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=900&q=80',
+    recipeSlugs: ['base-thin-roman', 'sauce-pesto', 'cheese-mozzarella', 'veg-sun-dried'],
+  },
+  {
+    name: 'Diavola Calabrese Fire',
+    slug: 'diavola-calabrese-fire',
+    category: 'Spicy Pizza',
+    description:
+      'Fiery Calabrian chili oil, spiced pepperoni, pickled red jalapeños, charred shallots, crushed red pepper flakes, and hot honey drizzle.',
+    price: 489,
+    rating: 4.9,
+    reviewCount: 175,
+    isVegetarian: false,
+    isBestSeller: true,
+    isPopular: true,
+    isAvailable: true,
+    prepTimeMins: 20,
+    calories: 880,
+    tags: ['Extra Spicy', 'Hot Honey'],
+    image:
+      'https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?auto=format&fit=crop&w=900&q=80',
+    recipeSlugs: [
+      'base-classic-sourdough',
+      'sauce-arrabbiata',
+      'cheese-mozzarella',
+      'veg-jalapenos',
+      'veg-red-onions',
+    ],
+  },
+  {
+    name: 'Peri-Peri Paneer & Charred Chili',
+    slug: 'peri-peri-paneer-charred-chili',
+    category: 'Spicy Pizza',
+    description:
+      'Smoky tandoor-kissed cottage cheese cubes tossed in fiery peri-peri glaze, red paprika, crisp onions, and spicy arrabbiata sauce.',
+    price: 449,
+    rating: 4.8,
+    reviewCount: 152,
+    isVegetarian: true,
+    isBestSeller: true,
+    isPopular: false,
+    isAvailable: true,
+    prepTimeMins: 21,
+    calories: 830,
+    tags: ['Spicy Veg', 'Smoky'],
+    image:
+      'https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?auto=format&fit=crop&w=900&q=80',
+    recipeSlugs: [
+      'base-classic-sourdough',
+      'sauce-arrabbiata',
+      'cheese-cheddar-blend',
+      'veg-paneer',
+      'veg-red-onions',
+    ],
+  },
+  {
+    name: 'Black Truffle & Wild Mushroom',
+    slug: 'black-truffle-wild-mushroom',
+    category: 'Premium Pizza',
+    description:
+      'Foraged cremini and shiitake mushrooms roasted with thyme, Umbrian black truffle cream, aged fontina, and micro-arugula finish.',
+    price: 599,
+    rating: 4.9,
+    reviewCount: 129,
+    isVegetarian: true,
+    isBestSeller: true,
+    isPopular: true,
+    isAvailable: true,
+    prepTimeMins: 22,
+    calories: 850,
+    tags: ['Black Truffle', 'Chef Signature'],
+    image:
+      'https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?auto=format&fit=crop&w=900&q=80',
+    recipeSlugs: [
+      'base-classic-sourdough',
+      'sauce-alfredo',
+      'cheese-scamorza',
+      'veg-mushrooms',
+    ],
+  },
+  {
+    name: 'Smoked BBQ Chicken & Caramelized Onion',
+    slug: 'smoked-bbq-chicken-caramelized-onion',
+    category: 'Premium Pizza',
+    description:
+      'Hickory-smoked pulled chicken, slow-caramelized balsamic onions, smoked gouda, cheddar-mozzarella blend, and fresh cilantro.',
+    price: 549,
+    rating: 4.7,
+    reviewCount: 108,
+    isVegetarian: false,
+    isBestSeller: false,
+    isPopular: false,
+    isAvailable: true,
+    prepTimeMins: 22,
+    calories: 910,
+    tags: ['Hickory BBQ', 'Smoked Gouda'],
+    image:
+      'https://images.unsplash.com/photo-1588315029754-2dd089d39a1a?auto=format&fit=crop&w=900&q=80',
+    recipeSlugs: [
+      'base-classic-sourdough',
+      'sauce-bbq',
+      'cheese-cheddar-blend',
+      'veg-red-onions',
+    ],
+  },
+  {
+    name: 'PIZZORA Gold Edition Feast',
+    slug: 'pizzora-gold-edition-feast',
+    category: 'Special Pizza',
+    description:
+      'Double-fermented crust stuffed with herb ricotta edges, roasted cherry tomatoes, truffle oil, roasted garlic cloves, and aged parmesan shards.',
+    price: 629,
+    rating: 5.0,
+    reviewCount: 87,
+    isVegetarian: true,
+    isBestSeller: true,
+    isPopular: true,
+    isAvailable: true,
+    prepTimeMins: 24,
+    calories: 960,
+    tags: ['Stuffed Crust', 'Limited'],
+    image:
+      'https://images.unsplash.com/photo-1590947132387-155cc02f3212?auto=format&fit=crop&w=900&q=80',
+    recipeSlugs: [
+      'base-cheese-burst',
+      'sauce-marinara',
+      'cheese-double-buffalo',
+      'veg-cherry-tomatoes',
+    ],
+  },
+  {
+    name: 'Tuscan Herb & Fig Reserve',
+    slug: 'tuscan-herb-fig-reserve',
+    category: 'Special Pizza',
+    description:
+      'Seasonal caramelized figs, whipped goat cheese, toasted rosemary, crispy sage leaves, and aged balsamic reduction.',
+    price: 579,
+    rating: 4.7,
+    reviewCount: 46,
+    isVegetarian: true,
+    isBestSeller: false,
+    isPopular: false,
+    isAvailable: false,
+    prepTimeMins: 22,
+    calories: 810,
+    tags: ['Seasonal', 'Chef Special'],
+    image:
+      'https://images.unsplash.com/photo-1541745537411-b8046dc6d66c?auto=format&fit=crop&w=900&q=80',
+    recipeSlugs: ['base-thin-roman', 'sauce-alfredo', 'cheese-scamorza'],
+  },
+];
+
+/**
+ * Idempotently seeds Ingredients and Products into MongoDB.
+ */
+const seedCatalogue = async () => {
+  const ingredientBySlug = new Map();
+
+  for (const item of SEED_INGREDIENTS) {
+    let doc = await Ingredient.findOne({ slug: item.slug });
+    if (!doc) {
+      doc = await Ingredient.create(item);
+      await InventoryTransaction.create({
+        ingredient: doc._id,
+        type: 'initial',
+        quantityChange: doc.stock,
+        previousStock: 0,
+        newStock: doc.stock,
+        reason: 'Initial catalogue seed',
+      });
+    }
+    ingredientBySlug.set(doc.slug, doc);
+  }
+
+  let createdProducts = 0;
+  for (const prod of SEED_PRODUCTS) {
+    const existing = await Product.findOne({ slug: prod.slug });
+    if (existing) continue;
+
+    const recipeIngredients = (prod.recipeSlugs || [])
+      .map((slug) => ingredientBySlug.get(slug))
+      .filter(Boolean)
+      .map((ing) => ({ ingredient: ing._id, quantity: 1 }));
+
+    const { recipeSlugs, ...productFields } = prod;
+    await Product.create({
+      ...productFields,
+      recipeIngredients,
+    });
+    createdProducts += 1;
+  }
+
+  return {
+    ingredientsCount: ingredientBySlug.size,
+    createdProducts,
+  };
+};
+
+module.exports = {
+  SEED_INGREDIENTS,
+  SEED_PRODUCTS,
+  seedCatalogue,
+};

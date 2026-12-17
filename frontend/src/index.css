@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #FFF9F2;
+    color: #242424;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Fraunces', Georgia, serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid #FF6B2C;
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .bg-artisan-grid {
+    background-image: radial-gradient(rgba(23, 23, 23, 0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}
