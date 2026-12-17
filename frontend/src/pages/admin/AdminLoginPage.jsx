@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Flame, Lock, ShieldCheck } from 'lucide-react';
 import { adminLoginApi } from '../../services/adminApi';
+import { setStoredAuthToken } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { Button } from '../../components/ui/Button';
@@ -33,6 +34,9 @@ export function AdminLoginPage() {
     setServerError('');
     try {
       const res = await adminLoginApi(values);
+      if (res?.data?.token) {
+        setStoredAuthToken(res.data.token);
+      }
       setUser(res.data.user);
       showToast({
         title: 'Admin Authenticated',

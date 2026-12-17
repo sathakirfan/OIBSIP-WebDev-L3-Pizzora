@@ -62,7 +62,11 @@ export function RegisterPage() {
       });
       navigate('/profile', { replace: true });
     } catch (err) {
-      setServerError(err.response?.data?.message || 'Registration failed. Please try again.');
+      setServerError(
+        err.response?.data?.message ||
+          err.message ||
+          'Registration failed. Please try again.'
+      );
     }
   };
 

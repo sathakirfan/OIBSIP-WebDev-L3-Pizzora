@@ -12,7 +12,7 @@ const register = async (req, res, next) => {
       message: smtpConfigured
         ? 'Account created. Please check your email to verify your account.'
         : 'Account created. Verification email logged in server dev console (SMTP not configured).',
-      data: { user },
+      data: { user, token },
     });
   } catch (err) {
     return next(err);
@@ -27,7 +27,7 @@ const login = async (req, res, next) => {
     return sendSuccess(res, {
       statusCode: 200,
       message: 'Logged in successfully',
-      data: { user },
+      data: { user, token },
     });
   } catch (err) {
     return next(err);
@@ -50,7 +50,7 @@ const verifyEmail = async (req, res, next) => {
     return sendSuccess(res, {
       statusCode: 200,
       message: 'Email verified successfully',
-      data: { user },
+      data: { user, token },
     });
   } catch (err) {
     return next(err);

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
 import { verifyEmailApi } from '../../services/authApi';
+import { setStoredAuthToken } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 
@@ -22,6 +23,9 @@ export function VerifyEmailPage() {
     verifyEmailApi(token)
       .then((res) => {
         if (!active) return;
+        if (res?.data?.token) {
+          setStoredAuthToken(res.data.token);
+        }
         if (res?.data?.user) {
           setUser(res.data.user);
         }

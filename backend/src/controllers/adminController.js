@@ -14,7 +14,7 @@ const adminLogin = async (req, res, next) => {
     return sendSuccess(res, {
       statusCode: 200,
       message: 'Admin authenticated successfully',
-      data: { user },
+      data: { user, token },
     });
   } catch (err) {
     return next(err);

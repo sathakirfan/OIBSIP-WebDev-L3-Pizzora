@@ -5,6 +5,7 @@ import {
   logoutUserApi,
   registerUserApi,
 } from '../services/authApi';
+import { setStoredAuthToken } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -31,12 +32,18 @@ export function AuthProvider({ children }) {
 
   const register = async (payload) => {
     const res = await registerUserApi(payload);
+    if (res?.data?.token) {
+      setStoredAuthToken(res.data.token);
+    }
     setUser(res?.data?.user || null);
     return res;
   };
 
   const login = async (payload) => {
     const res = await loginUserApi(payload);
+    if (res?.data?.token) {
+      setStoredAuthToken(res.data.token);
+    }
     setUser(res?.data?.user || null);
     return res;
   };
@@ -45,6 +52,7 @@ export function AuthProvider({ children }) {
     try {
       await logoutUserApi();
     } finally {
+      setStoredAuthToken('');
       setUser(null);
     }
   };
