@@ -2,6 +2,11 @@
 
 PIZZORA is a production-grade full-stack pizza ordering, customization, payment, real-time tracking, and kitchen inventory management platform built with the **MERN Stack (MongoDB, Express.js, React.js, Node.js)**, **Socket.IO**, **Razorpay (Test Mode)**, **Nodemailer**, and **node-cron**, designed in alignment with the **Oasis Infobyte Level 3 (Web Development)** specification.
 
+## Live Deployments
+- **Customer & Admin Web App (Vercel)**: https://pizzora-frontend.vercel.app
+- **Backend API & Socket.IO Server (Render)**: https://oibsip-webdev-l3-pizzora.onrender.com
+- **Health Check Endpoint**: https://oibsip-webdev-l3-pizzora.onrender.com/api/health
+
 ---
 
 ## 1. Project Introduction & Objectives
@@ -139,7 +144,33 @@ See [backend/.env.example](backend/.env.example) and [frontend/.env.example](fro
 
 ---
 
-## 9. Testing Instructions
+## 9. Application Screenshots
+
+### Customer Storefront & Builder
+| Homepage | Menu & Dietary Filters |
+|---|---|
+| ![PIZZORA Homepage](screenshots/01-homepage.png) | ![Pizza Menu Filters](screenshots/02-menu-filters.png) |
+
+| 4-Step Pizza Customization Builder | Cart, Coupons & Bill Summary |
+|---|---|
+| ![Pizza Customization Builder](screenshots/03-pizza-builder.png) | ![Shopping Cart Summary](screenshots/04-cart-checkout.png) |
+
+| Mobile Responsive View (`375px`) |
+|---|
+| ![Mobile Responsive Menu](screenshots/11-mobile-responsive.png) |
+
+### Admin Operations & Inventory Portal
+| Admin Overview Dashboard (Recharts) | Kitchen Inventory Management |
+|---|---|
+| ![Admin Overview Dashboard](screenshots/07-admin-dashboard.png) | ![Admin Inventory Management](screenshots/08-admin-inventory.png) |
+
+| Order Management & Live Kitchen Feed | Product Catalogue CRUD |
+|---|---|
+| ![Admin Order Management](screenshots/09-admin-orders.png) | ![Admin Product Management](screenshots/10-admin-products.png) |
+
+---
+
+## 10. Testing Instructions
 
 ```bash
 # Backend integration & API tests (Jest + Supertest)
@@ -156,7 +187,7 @@ npm run build
 
 ---
 
-## 10. Oasis Infobyte Level 3 Acceptance Checklist
+## 11. Oasis Infobyte Level 3 Acceptance Checklist
 
 ### Customer Module
 - [x] User registration with email verification
@@ -192,7 +223,7 @@ npm run build
 
 ---
 
-## 11. Future Enhancements
+## 12. Future Enhancements
 - Delivery rider live GPS map tracking
 - Multi-branch kitchen support & dynamic delivery radius pricing
 - Automated Razorpay refund workflows for cancelled orders
