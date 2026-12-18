@@ -1,0 +1,17 @@
+{
+  "name": "pizzora-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PIZZORA Full-Stack Pizza Delivery & Inventory Management Platform",
+  "scripts": {
+    "install:backend": "cd backend && npm install",
+    "install:frontend": "cd frontend && npm install",
+    "install:all": "cd backend && npm install && cd ../frontend && npm install",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build": "cd frontend && npm run build",
+    "test:backend": "cd backend && npm test",
+    "test:frontend": "cd frontend && npm test",
+    "test": "cd backend && npm test && cd ../frontend && npm test"
+  }
+}
