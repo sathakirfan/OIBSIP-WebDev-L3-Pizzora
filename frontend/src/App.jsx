@@ -3,6 +3,8 @@ import { Route, Routes } from 'react-router-dom';
 import { MainLayout } from './components/layout/MainLayout';
 import { HomePage } from './pages/HomePage';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { ScrollToTop } from './components/common/ScrollToTop';
+import { BackToTop } from './components/common/BackToTop';
 
 const MenuPage = lazy(() =>
   import('./pages/MenuPage').then((m) => ({ default: m.MenuPage }))
@@ -135,27 +137,31 @@ function CustomerRoutes() {
 
 function App() {
   return (
-    <Suspense fallback={<RouteFallback />}>
-      <Routes>
-        <Route path="/admin/login" element={<AdminLoginPage />} />
-        <Route
-          path="/admin/*"
-          element={
-            <ProtectedRoute requireAdmin redirectTo="/admin/login">
-              <AdminLayout>
-                <Routes>
-                  <Route index element={<AdminDashboardPage />} />
-                  <Route path="products" element={<AdminProductsPage />} />
-                  <Route path="inventory" element={<AdminInventoryPage />} />
-                  <Route path="orders" element={<AdminOrdersPage />} />
-                </Routes>
-              </AdminLayout>
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/*" element={<CustomerRoutes />} />
-      </Routes>
-    </Suspense>
+    <>
+      <ScrollToTop />
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route
+            path="/admin/*"
+            element={
+              <ProtectedRoute requireAdmin redirectTo="/admin/login">
+                <AdminLayout>
+                  <Routes>
+                    <Route index element={<AdminDashboardPage />} />
+                    <Route path="products" element={<AdminProductsPage />} />
+                    <Route path="inventory" element={<AdminInventoryPage />} />
+                    <Route path="orders" element={<AdminOrdersPage />} />
+                  </Routes>
+                </AdminLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/*" element={<CustomerRoutes />} />
+        </Routes>
+      </Suspense>
+      <BackToTop />
+    </>
   );
 }
 

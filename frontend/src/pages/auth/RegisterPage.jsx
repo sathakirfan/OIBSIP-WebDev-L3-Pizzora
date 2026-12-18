@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Eye, EyeOff, UserPlus } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { GoogleAuthButton } from '../../components/auth/GoogleAuthButton';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 
@@ -93,6 +94,12 @@ export function RegisterPage() {
             {serverError}
           </div>
         )}
+
+        <GoogleAuthButton
+          redirectTo="/dashboard"
+          text="signup_with"
+          onError={setServerError}
+        />
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
           <div>

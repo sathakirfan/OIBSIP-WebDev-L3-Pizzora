@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Flame, Menu, ShoppingBag, User, X } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
+import { scrollToTop } from '../../utils/scroll';
 
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
@@ -15,8 +16,16 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { pathname } = useLocation();
   const { totalItems } = useCart();
   const { user, isAuthenticated } = useAuth();
+
+  const handleNavClick = (targetPath) => {
+    setMobileOpen(false);
+    if (pathname === targetPath) {
+      scrollToTop('smooth');
+    }
+  };
 
   const navLinkClass = ({ isActive }) =>
     `text-sm font-semibold transition-colors px-3 py-2 rounded-xl ${
@@ -25,13 +34,15 @@ export function Navbar() {
         : 'text-brand-text hover:text-brand-orange'
     }`;
 
+  const profileTarget = isAuthenticated ? '/profile' : '/login';
+
   return (
     <header className="sticky top-0 z-40 border-b border-brand-black/10 bg-brand-cream/90 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 min-h-[4.25rem] flex items-center justify-between gap-4">
         <Link
           to="/"
           className="flex items-center gap-2.5 group shrink-0"
-          onClick={() => setMobileOpen(false)}
+          onClick={() => handleNavClick('/')}
         >
           <span className="w-10 h-10 rounded-2xl bg-brand-orange text-white flex items-center justify-center shadow-soft group-hover:scale-105 transition-transform">
             <Flame className="w-5 h-5" />
@@ -48,12 +59,21 @@ export function Navbar() {
 
         <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
           {NAV_LINKS.map((link) => (
-            <NavLink key={link.to} to={link.to} className={navLinkClass}>
+            <NavLink
+              key={link.to}
+              to={link.to}
+              onClick={() => handleNavClick(link.to)}
+              className={navLinkClass}
+            >
               {link.label}
             </NavLink>
           ))}
           {isAuthenticated && (
-            <NavLink to="/dashboard" className={navLinkClass}>
+            <NavLink
+              to="/dashboard"
+              onClick={() => handleNavClick('/dashboard')}
+              className={navLinkClass}
+            >
               Dashboard
             </NavLink>
           )}
@@ -62,6 +82,7 @@ export function Navbar() {
         <div className="flex items-center gap-2 sm:gap-3">
           <Link
             to="/cart"
+            onClick={() => handleNavClick('/cart')}
             aria-label={`Shopping cart with ${totalItems} items`}
             className="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-surface border border-brand-black/10 text-sm font-semibold text-brand-black hover:border-brand-orange hover:text-brand-orange transition-colors shadow-sm"
           >
@@ -73,7 +94,8 @@ export function Navbar() {
           </Link>
 
           <Link
-            to={isAuthenticated ? '/profile' : '/login'}
+            to={profileTarget}
+            onClick={() => handleNavClick(profileTarget)}
             className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-black text-white text-sm font-semibold hover:bg-brand-orange transition-colors shadow-sm"
           >
             <User className="w-4 h-4" />
@@ -108,7 +130,7 @@ export function Navbar() {
                 <NavLink
                   key={link.to}
                   to={link.to}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={() => handleNavClick(link.to)}
                   className={({ isActive }) =>
                     `px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
                       isActive
@@ -123,7 +145,7 @@ export function Navbar() {
               {isAuthenticated && (
                 <NavLink
                   to="/dashboard"
-                  onClick={() => setMobileOpen(false)}
+                  onClick={() => handleNavClick('/dashboard')}
                   className={({ isActive }) =>
                     `px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
                       isActive
@@ -136,8 +158,8 @@ export function Navbar() {
                 </NavLink>
               )}
               <Link
-                to={isAuthenticated ? '/profile' : '/login'}
-                onClick={() => setMobileOpen(false)}
+                to={profileTarget}
+                onClick={() => handleNavClick(profileTarget)}
                 className="mt-2 px-4 py-3 rounded-xl bg-brand-black text-white text-sm font-semibold flex items-center justify-center gap-2"
               >
                 <User className="w-4 h-4" />

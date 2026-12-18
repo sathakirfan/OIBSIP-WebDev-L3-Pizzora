@@ -321,9 +321,15 @@ export function ProfilePage() {
                 </label>
                 <input
                   type="tel"
+                  placeholder="9876543210"
                   {...profileForm.register('phone')}
                   className="w-full px-4 py-2.5 rounded-xl border border-brand-black/15 bg-brand-cream/40 text-sm focus:border-brand-orange focus:bg-white transition-colors"
                 />
+                {!user?.phone && (
+                  <p className="text-xs text-brand-muted mt-1">
+                    Add your 10-digit mobile number for delivery updates and faster checkout.
+                  </p>
+                )}
                 {profileForm.formState.errors.phone && (
                   <p className="text-xs text-brand-error mt-1">
                     {profileForm.formState.errors.phone.message}
@@ -350,6 +356,11 @@ export function ProfilePage() {
               </h2>
             </div>
 
+            {user?.authProvider === 'google' ? (
+              <div className="rounded-2xl border border-brand-black/10 bg-brand-cream/50 p-4 text-xs text-brand-muted leading-relaxed">
+                This account is connected with <strong className="text-brand-black">Google Sign-In</strong>. Password management is handled through your Google Account.
+              </div>
+            ) : (
             <form
               onSubmit={passwordForm.handleSubmit(handleChangePassword)}
               className="space-y-4"
@@ -410,6 +421,7 @@ export function ProfilePage() {
                 Update Password
               </Button>
             </form>
+            )}
           </section>
         </div>
 

@@ -66,15 +66,41 @@ const userSchema = new mongoose.Schema(
     },
     phone: {
       type: String,
-      required: [true, 'Phone number is required'],
+      required: [
+        function isPhoneRequired() {
+          return this.authProvider !== 'google';
+        },
+        'Phone number is required',
+      ],
       trim: true,
       match: [/^[6-9]\d{9}$/, 'Phone number must be a valid 10-digit mobile number'],
     },
     password: {
       type: String,
-      required: [true, 'Password is required'],
+      required: [
+        function isPasswordRequired() {
+          return this.authProvider !== 'google';
+        },
+        'Password is required',
+      ],
       minlength: 8,
       select: false,
+    },
+    authProvider: {
+      type: String,
+      enum: ['local', 'google'],
+      default: 'local',
+    },
+    googleId: {
+      type: String,
+      trim: true,
+      unique: true,
+      sparse: true,
+    },
+    avatar: {
+      type: String,
+      trim: true,
+      default: '',
     },
     role: {
       type: String,
@@ -123,13 +149,14 @@ const userSchema = new mongoose.Schema(
 userSchema.index({ createdAt: -1 });
 
 userSchema.pre('save', async function hashPassword(next) {
-  if (!this.isModified('password')) return next();
+  if (!this.isModified('password') || !this.password) return next();
   const saltRounds = 12;
   this.password = await bcrypt.hash(this.password, saltRounds);
   next();
 });
 
 userSchema.methods.comparePassword = async function comparePassword(candidatePassword) {
+  if (!this.password) return false;
   return bcrypt.compare(candidatePassword, this.password);
 };
 

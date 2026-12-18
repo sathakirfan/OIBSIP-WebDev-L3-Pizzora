@@ -27,6 +27,7 @@ import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { ImageWithFallback } from '../components/ui/ImageWithFallback';
 import { useToast } from '../context/ToastContext';
+import { scrollToSection, scrollToTop } from '../utils/scroll';
 
 const newsletterSchema = z.object({
   email: z.string().trim().email('Please enter a valid email address'),
@@ -121,7 +122,7 @@ export function HomePage() {
       transition={{ duration: 0.3 }}
     >
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden bg-artisan-grid pt-10 pb-16 sm:pt-14 sm:pb-24">
+      <section id="home-top" className="relative overflow-hidden bg-artisan-grid pt-10 pb-16 sm:pt-14 sm:pb-24 scroll-mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -172,6 +173,38 @@ export function HomePage() {
                 <p className="text-xs text-brand-muted">1,800+ Reviews</p>
               </div>
             </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+              <span className="font-semibold text-brand-muted mr-1">Jump to:</span>
+              <button
+                type="button"
+                onClick={() => scrollToTop('smooth')}
+                className="px-3 py-1.5 rounded-full bg-brand-surface border border-brand-black/10 font-semibold text-brand-text hover:border-brand-orange hover:text-brand-orange transition-colors"
+              >
+                Home
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('home-menu')}
+                className="px-3 py-1.5 rounded-full bg-brand-surface border border-brand-black/10 font-semibold text-brand-text hover:border-brand-orange hover:text-brand-orange transition-colors"
+              >
+                Menu
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('home-about')}
+                className="px-3 py-1.5 rounded-full bg-brand-surface border border-brand-black/10 font-semibold text-brand-text hover:border-brand-orange hover:text-brand-orange transition-colors"
+              >
+                About
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('home-contact')}
+                className="px-3 py-1.5 rounded-full bg-brand-surface border border-brand-black/10 font-semibold text-brand-text hover:border-brand-orange hover:text-brand-orange transition-colors"
+              >
+                Contact
+              </button>
+            </div>
           </motion.div>
 
           <motion.div
@@ -208,7 +241,7 @@ export function HomePage() {
       </section>
 
       {/* POPULAR PIZZA COLLECTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <section id="home-menu" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 scroll-mt-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-brand-orange mb-1">
@@ -336,7 +369,7 @@ export function HomePage() {
       </section>
 
       {/* WHY CHOOSE PIZZORA */}
-      <section className="bg-brand-surface border-y border-brand-black/10 py-16">
+      <section id="home-about" className="bg-brand-surface border-y border-brand-black/10 py-16 scroll-mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <p className="text-xs font-semibold uppercase tracking-widest text-brand-orange mb-2">
@@ -476,7 +509,7 @@ export function HomePage() {
       </section>
 
       {/* NEWSLETTER SUBSCRIPTION */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-6">
+      <section id="home-contact" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-6 scroll-mt-20">
         <div className="rounded-[2rem] bg-brand-surface border border-brand-black/10 shadow-soft p-8 sm:p-12 text-center">
           <p className="text-xs font-semibold uppercase tracking-widest text-brand-orange mb-2">
             PIZZORA Insider Table

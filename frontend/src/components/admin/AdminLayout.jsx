@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Boxes,
   ChefHat,
@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { scrollToTop } from '../../utils/scroll';
 
 const ADMIN_NAV = [
   { label: 'Overview', to: '/admin', icon: LayoutDashboard, end: true },
@@ -24,9 +25,17 @@ const ADMIN_NAV = [
 
 export function AdminLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { pathname } = useLocation();
   const { user, logout } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+
+  const handleNavClick = (targetPath) => {
+    setSidebarOpen(false);
+    if (pathname === targetPath) {
+      scrollToTop('smooth');
+    }
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -49,7 +58,11 @@ export function AdminLayout({ children }) {
     <div className="h-full flex flex-col justify-between bg-brand-black text-brand-cream p-5">
       <div className="space-y-8">
         <div className="flex items-center justify-between">
-          <Link to="/admin" className="flex items-center gap-2.5">
+          <Link
+            to="/admin"
+            onClick={() => handleNavClick('/admin')}
+            className="flex items-center gap-2.5"
+          >
             <span className="w-10 h-10 rounded-2xl bg-brand-orange text-white flex items-center justify-center">
               <Flame className="w-5 h-5" />
             </span>
@@ -80,7 +93,7 @@ export function AdminLayout({ children }) {
                 key={item.to}
                 to={item.to}
                 end={item.end}
-                onClick={() => setSidebarOpen(false)}
+                onClick={() => handleNavClick(item.to)}
                 className={navClass}
               >
                 <Icon className="w-4 h-4" />
@@ -99,6 +112,7 @@ export function AdminLayout({ children }) {
 
         <Link
           to="/"
+          onClick={() => handleNavClick('/')}
           className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-brand-cream/75 hover:text-white hover:bg-white/10 transition-colors"
         >
           <ExternalLink className="w-3.5 h-3.5" />
@@ -153,9 +167,30 @@ export function AdminLayout({ children }) {
             </div>
           </div>
 
-          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-brand-orange/10 text-brand-orange">
-            Role: Admin
-          </span>
+          <div className="flex items-center gap-2">
+            <nav className="hidden md:flex items-center gap-1" aria-label="Admin quick navigation">
+              {ADMIN_NAV.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  onClick={() => handleNavClick(item.to)}
+                  className={({ isActive }) =>
+                    `px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                      isActive
+                        ? 'bg-brand-orange/15 text-brand-orange'
+                        : 'text-brand-muted hover:text-brand-black'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-brand-orange/10 text-brand-orange">
+              Role: Admin
+            </span>
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">

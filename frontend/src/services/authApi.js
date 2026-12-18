@@ -10,6 +10,11 @@ export const loginUserApi = async (payload) => {
   return data;
 };
 
+export const googleLoginApi = async (credential) => {
+  const { data } = await apiClient.post('/auth/google', { credential });
+  return data;
+};
+
 export const logoutUserApi = async () => {
   const { data } = await apiClient.post('/auth/logout');
   return data;

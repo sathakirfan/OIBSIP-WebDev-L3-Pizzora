@@ -26,6 +26,7 @@ const env = {
   smtpUser: process.env.SMTP_USER || '',
   smtpPass: process.env.SMTP_PASS || '',
   emailFrom: process.env.EMAIL_FROM || 'PIZZORA <no-reply@pizzora.local>',
+  googleClientId: process.env.GOOGLE_CLIENT_ID || '',
 };
 
 module.exports = env;

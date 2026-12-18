@@ -6,6 +6,7 @@ const { validateBody } = require('../middleware/validateMiddleware');
 const {
   registerSchema,
   loginSchema,
+  googleLoginSchema,
   verifyEmailSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
@@ -26,6 +27,7 @@ const authSensitiveLimiter = rateLimit({
 
 router.post('/register', authSensitiveLimiter, validateBody(registerSchema), authController.register);
 router.post('/login', authSensitiveLimiter, validateBody(loginSchema), authController.login);
+router.post('/google', authSensitiveLimiter, validateBody(googleLoginSchema), authController.googleLogin);
 router.post('/logout', authController.logout);
 router.post('/verify-email', validateBody(verifyEmailSchema), authController.verifyEmail);
 router.post('/resend-verification', protect, authSensitiveLimiter, authController.resendVerification);

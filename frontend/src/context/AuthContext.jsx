@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
   fetchMeApi,
+  googleLoginApi,
   loginUserApi,
   logoutUserApi,
   registerUserApi,
@@ -48,6 +49,15 @@ export function AuthProvider({ children }) {
     return res;
   };
 
+  const loginWithGoogle = async (credential) => {
+    const res = await googleLoginApi(credential);
+    if (res?.data?.token) {
+      setStoredAuthToken(res.data.token);
+    }
+    setUser(res?.data?.user || null);
+    return res;
+  };
+
   const logout = async () => {
     try {
       await logoutUserApi();
@@ -67,6 +77,7 @@ export function AuthProvider({ children }) {
         isAdmin: user?.role === 'admin',
         register,
         login,
+        loginWithGoogle,
         logout,
         refreshUser,
       }}

@@ -34,6 +34,21 @@ const login = async (req, res, next) => {
   }
 };
 
+const googleLogin = async (req, res, next) => {
+  try {
+    const { user, token } = await authService.loginWithGoogle(req.body);
+    setAuthCookie(res, token);
+
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Signed in with Google successfully',
+      data: { user, token },
+    });
+  } catch (err) {
+    return next(err);
+  }
+};
+
 const logout = (_req, res) => {
   clearAuthCookie(res);
   return sendSuccess(res, {
@@ -108,6 +123,7 @@ const getMe = (req, res) => {
 module.exports = {
   register,
   login,
+  googleLogin,
   logout,
   verifyEmail,
   resendVerification,

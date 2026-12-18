@@ -1,3 +1,4 @@
+const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/User');
 const PasswordResetToken = require('../models/PasswordResetToken');
 const Order = require('../models/Order');
@@ -9,6 +10,8 @@ const {
   verificationEmailTemplate,
   passwordResetEmailTemplate,
 } = require('../templates/emailTemplates');
+
+const googleOAuthClient = new OAuth2Client();
 
 const VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 const RESET_TTL_MS = 30 * 60 * 1000;
@@ -70,6 +73,10 @@ const loginUser = async ({ email, password, requiredRole = null }) => {
     throw new AppError('Invalid email or password.', 401);
   }
 
+  if (user.authProvider === 'google' && !user.password) {
+    throw new AppError('This account uses Google Sign-In. Please click Continue with Google.', 400);
+  }
+
   const passwordMatches = await user.comparePassword(password);
   if (!passwordMatches) {
     throw new AppError('Invalid email or password.', 401);
@@ -81,6 +88,90 @@ const loginUser = async ({ email, password, requiredRole = null }) => {
 
   user.lastLoginAt = new Date();
   await user.save({ validateBeforeSave: false });
+
+  const jwtToken = signJwt(user);
+  return {
+    user: user.toJSON(),
+    token: jwtToken,
+  };
+};
+
+const verifyGoogleIdToken = async (credential) => {
+  if (!env.googleClientId) {
+    throw new AppError('Google sign-in is not configured on the server.', 503);
+  }
+
+  let ticket;
+  try {
+    ticket = await googleOAuthClient.verifyIdToken({
+      idToken: credential,
+      audience: env.googleClientId,
+    });
+  } catch {
+    throw new AppError('Invalid or expired Google sign-in token.', 401);
+  }
+
+  const payload = ticket.getPayload();
+  if (!payload || !payload.email || !payload.sub) {
+    throw new AppError('Unable to verify Google account details.', 401);
+  }
+
+  if (!payload.email_verified) {
+    throw new AppError('Please verify your email address with Google first.', 401);
+  }
+
+  return payload;
+};
+
+const loginWithGoogle = async ({ credential }) => {
+  const payload = await verifyGoogleIdToken(credential);
+  const normalizedEmail = payload.email.toLowerCase().trim();
+
+  let user = await User.findOne({
+    $or: [{ googleId: payload.sub }, { email: normalizedEmail }],
+  });
+
+  if (user) {
+    if (!user.isActive) {
+      throw new AppError('Your account is currently disabled.', 403);
+    }
+
+    if (user.role === 'admin') {
+      throw new AppError(
+        'Admin accounts must sign in through the Admin Portal with email and password.',
+        403
+      );
+    }
+
+    if (!user.googleId) {
+      user.googleId = payload.sub;
+    }
+    if (!user.isVerified) {
+      user.isVerified = true;
+      user.verificationTokenHash = undefined;
+      user.verificationTokenExpires = undefined;
+    }
+    if (payload.picture && !user.avatar) {
+      user.avatar = payload.picture;
+    }
+    user.lastLoginAt = new Date();
+    await user.save({ validateBeforeSave: false });
+  } else {
+    const displayName = (payload.name || normalizedEmail.split('@')[0] || 'PIZZORA Guest')
+      .trim()
+      .slice(0, 80);
+
+    user = await User.create({
+      name: displayName.length >= 2 ? displayName : `${displayName} Guest`,
+      email: normalizedEmail,
+      authProvider: 'google',
+      googleId: payload.sub,
+      avatar: payload.picture || '',
+      role: 'customer',
+      isVerified: true,
+      lastLoginAt: new Date(),
+    });
+  }
 
   const jwtToken = signJwt(user);
   return {
@@ -221,6 +312,10 @@ const changeUserPassword = async (userId, { currentPassword, newPassword }) => {
     throw new AppError('User not found.', 404);
   }
 
+  if (!user.password) {
+    throw new AppError('Google sign-in accounts do not have a local password to change.', 400);
+  }
+
   const isMatch = await user.comparePassword(currentPassword);
   if (!isMatch) {
     throw new AppError('Current password is incorrect.', 400);
@@ -241,6 +336,9 @@ const getUserOrders = async (userId) => {
 module.exports = {
   registerCustomer,
   loginUser,
+  loginWithGoogle,
+  verifyGoogleIdToken,
+  googleOAuthClient,
   verifyEmailByToken,
   resendVerification,
   requestPasswordReset,
