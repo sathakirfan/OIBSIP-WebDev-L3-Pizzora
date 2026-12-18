@@ -4,6 +4,7 @@ PIZZORA is a production-grade full-stack pizza ordering, customization, payment,
 
 ## Live Deployments
 - **Customer & Admin Web App (Vercel)**: https://pizzora-frontend.vercel.app
+- **Privacy Policy & Terms (Vercel)**: https://pizzora-frontend.vercel.app/privacy-policy · https://pizzora-frontend.vercel.app/terms-and-conditions
 - **Backend API & Socket.IO Server (Render)**: https://oibsip-webdev-l3-pizzora.onrender.com
 - **Health Check Endpoint**: https://oibsip-webdev-l3-pizzora.onrender.com/api/health
 
@@ -21,10 +22,10 @@ PIZZORA bridges an editorial customer pizza-ordering storefront with a role-prot
 ## 2. Features
 
 ### Customer Module
-- **Storefront & Catalogue**: Hero showcase, popular & best-selling collections, special offers with one-click promo codes (`PIZZORA20`, `HOTCRUST`, `WELCOME100`), testimonials, newsletter, and searchable/filterable 6-category menu with pagination.
+- **Storefront, Navigation & Legal Pages**: Hero showcase with quick section anchors (`Home`, `Menu`, `About`, `Contact`), global smooth scroll-to-top on route changes, floating Back-to-Top button, popular & best-selling collections, special offers with one-click promo codes (`PIZZORA20`, `HOTCRUST`, `WELCOME100`), testimonials, newsletter, searchable/filterable 6-category menu with pagination, and dedicated **Privacy Policy** (`/privacy-policy`) and **Terms & Conditions** (`/terms-and-conditions`) pages.
 - **4-Step Pizza Customization Builder**: Interactive builder with **5 pizza bases**, **5 sauces**, **5 cheeses**, and **10 multi-select vegetables**, live layered SVG pizza visualizer, dynamic pricing, and edit-from-cart support.
 - **Shopping Cart & Checkout**: Persisted MongoDB cart for authenticated customers (and `localStorage` for guests), automatic 5% GST & delivery fee calculation, coupon validation, saved addresses, and Razorpay Test Mode + Pay on Delivery options.
-- **Authentication & Profile**: Registration with email verification links, bcrypt password hashing, JWT HTTP-only cookies, forgot/reset password flow, profile & address management, and Customer Dashboard (`/dashboard`).
+- **Authentication & Profile**: Email/password registration with email verification links, **Google Sign-In (OAuth 2.0)** via Google Identity Services (`POST /api/auth/google`), bcrypt password hashing, JWT HTTP-only cookies, forgot/reset password flow, profile & address management, and Customer Dashboard (`/dashboard`).
 - **Live Order Tracking**: Real-time Socket.IO room updates on `/orders/:id/track` and `/dashboard` without refreshing.
 
 ### Admin Module
@@ -37,8 +38,8 @@ PIZZORA bridges an editorial customer pizza-ordering storefront with a role-prot
 ---
 
 ## 3. Technology Stack
-- **Frontend**: React 18, Vite, JavaScript ES6+, Tailwind CSS, Framer Motion, React Router DOM, Axios, React Hook Form, Zod, Lucide React, Socket.IO Client, Recharts, Vitest + React Testing Library.
-- **Backend**: Node.js, Express.js, MongoDB Atlas, Mongoose, JWT (`jsonwebtoken`), `bcrypt`, Socket.IO, Nodemailer, `node-cron`, Razorpay SDK, Zod, Helmet, `express-rate-limit`, Jest + Supertest.
+- **Frontend**: React 18, Vite, JavaScript ES6+, Tailwind CSS, Framer Motion, React Router DOM, Axios, React Hook Form, Zod, Lucide React, Socket.IO Client, Recharts, `@react-oauth/google`, Vitest + React Testing Library.
+- **Backend**: Node.js, Express.js, MongoDB Atlas, Mongoose, JWT (`jsonwebtoken`), `bcrypt`, `google-auth-library`, Socket.IO, Nodemailer, `node-cron`, Razorpay SDK, Zod, Helmet, `express-rate-limit`, Jest + Supertest.
 
 ---
 
@@ -68,13 +69,13 @@ WebDev-L3-Pizzora/
 │   └── .env.example
 ├── frontend/
 │   ├── src/
-│   │   ├── components/             # Layout, UI primitives, PizzaCard/Visualizer, AdminLayout
+│   │   ├── components/             # Layout, UI primitives, ScrollToTop, BackToTop, LegalDocumentLayout, GoogleAuthButton, PizzaCard/Visualizer, AdminLayout
 │   │   ├── context/                # AuthContext, CartContext, SocketContext, ToastContext
 │   │   ├── data/                   # Fallback catalogue & customization definitions
-│   │   ├── pages/                  # Customer, Auth, Tracking & Admin pages
+│   │   ├── pages/                  # Customer, Auth, Tracking, PrivacyPolicy, TermsConditions & Admin pages
 │   │   ├── services/               # Axios API & Socket clients
 │   │   ├── tests/                  # Vitest + Testing Library unit/component tests
-│   │   ├── utils/                  # Razorpay dynamic script loader
+│   │   ├── utils/                  # Razorpay script loader & reduced-motion scroll helpers
 │   │   ├── App.jsx
 │   │   └── main.jsx
 │   ├── vercel.json
@@ -92,7 +93,7 @@ WebDev-L3-Pizzora/
 ---
 
 ## 5. Database Collections (MongoDB)
-1. `users` — Customer & Admin accounts (`role`, `isVerified`, `addresses`, hashed passwords)
+1. `users` — Customer & Admin accounts (`role`, `authProvider`, `googleId`, `isVerified`, `addresses`, hashed passwords)
 2. `passwordresettokens` — Single-use SHA-256 hashed tokens with TTL expiration
 3. `products` — Pizza catalogue items linked to `recipeIngredients`
 4. `ingredients` — Bases, sauces, cheeses, vegetables with `stock` and `lowStockThreshold`

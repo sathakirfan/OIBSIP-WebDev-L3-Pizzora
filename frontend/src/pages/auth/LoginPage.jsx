@@ -147,6 +147,18 @@ export function LoginPage() {
             Create an account
           </Link>
         </p>
+
+        <p className="text-center text-[11px] text-brand-muted/80 mt-4 leading-relaxed">
+          By signing in, you agree to our{' '}
+          <Link to="/terms-and-conditions" className="underline hover:text-brand-orange">
+            Terms &amp; Conditions
+          </Link>{' '}
+          and{' '}
+          <Link to="/privacy-policy" className="underline hover:text-brand-orange">
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </div>
     </motion.div>
   );
